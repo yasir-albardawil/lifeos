@@ -662,8 +662,8 @@ export default function Welcome() {
                 )}
                 <aside
                     className={
-                        'fixed inset-y-0 start-0 z-40 flex w-[258px] shrink-0 flex-col border-e border-[#e3e9de] bg-[#fcfdfa] px-5 py-7 transition-transform lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 ' +
-                        (menu ? 'translate-x-0' : ar ? 'translate-x-full' : '-translate-x-full')
+                        'fixed inset-y-0 start-0 z-40 w-[258px] shrink-0 flex-col overflow-y-auto overscroll-contain border-e border-[#e3e9de] bg-[#fcfdfa] px-5 py-7 lg:sticky lg:top-0 lg:h-screen ' +
+                        (menu ? 'flex' : 'hidden lg:flex')
                     }
                 >
                     <div className="px-2">
@@ -739,13 +739,13 @@ export default function Welcome() {
                                 {t('مساحتي', 'My workspace')} <span className="mx-2 text-[#a1ae9d]">/</span>
                                 <span className="text-[#264733]">{t(current.ar, current.en)}</span>
                             </span>
-                            <span className="text-lg font-bold sm:hidden">LifeOS</span>
+                            <span className="text-lg font-bold max-[359px]:hidden sm:hidden">LifeOS</span>
                         </div>
                         <div className="flex items-center gap-2">
                             <Language ar={ar} toggle={toggle} />
-                            <button onClick={() => open('activities')} className={primary}>
+                            <button onClick={() => open('activities')} className={primary} aria-label={t('تسجيل نشاط', 'Log activity')}>
                                 <Icon name="plus" className="size-4" />
-                                <span>{t('تسجيل نشاط', 'Log activity')}</span>
+                                <span className="max-[359px]:sr-only">{t('تسجيل نشاط', 'Log activity')}</span>
                             </button>
                         </div>
                     </header>

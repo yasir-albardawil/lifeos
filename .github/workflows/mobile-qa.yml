@@ -1,0 +1,104 @@
+name: Mobile and browser QA
+on: [push, pull_request]
+permissions:
+    contents: read
+jobs:
+    browser:
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+        env:
+            LIFEOS_TEST_URL: http://127.0.0.1:8000
+            LIFEOS_TEST_EMAIL: qa-owner@example.test
+            LIFEOS_OWNER_EMAIL: qa-owner@example.test
+            APP_URL: http://127.0.0.1:8000
+            SERVER_HOST: 127.0.0.1
+            SERVER_PORT: 8000
+        steps:
+            - uses: actions/checkout@v7
+            - uses: dtolnay/rust-toolchain@stable
+            - uses: Swatinem/rust-cache@v2
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+            - name: Build application
+              run: |
+                  cp .env.example .env
+                  npm ci
+                  npm run build
+                  cargo build --locked
+            - name: Provision disposable owner
+              run: |
+                  password="$(openssl rand -hex 20)"
+                  token="$(openssl rand -hex 32)"
+                  echo "::add-mask::$password"
+                  echo "::add-mask::$token"
+                  echo "LIFEOS_TEST_PASSWORD=$password" >> "$GITHUB_ENV"
+                  echo "LIFEOS_HEALTH_TOKEN=$token" >> "$GITHUB_ENV"
+                  export LIFEOS_TEST_PASSWORD="$password" LIFEOS_HEALTH_TOKEN="$token"
+                  target/debug/lifeos key:generate
+                  target/debug/lifeos migrate
+                  python3 -m venv "$RUNNER_TEMP/qa-venv"
+                  "$RUNNER_TEMP/qa-venv/bin/pip" install pexpect==4.9.0
+                  "$RUNNER_TEMP/qa-venv/bin/python" - <<'PY'
+                  import os, pexpect, sys
+                  child = pexpect.spawn('target/debug/lifeos', ['make:halogen-user', '--name', 'QA Owner', '--email', os.environ['LIFEOS_TEST_EMAIL'], '--verified'], encoding='utf-8', timeout=60)
+                  child.expect('(?i)Password')
+                  child.sendline(os.environ['LIFEOS_TEST_PASSWORD'])
+                  child.expect(pexpect.EOF)
+                  child.close()
+                  if child.exitstatus != 0:
+                      sys.exit('Unable to provision disposable test owner')
+                  PY
+            - name: Run HTTP and browser acceptance tests
+              run: |
+                  target/debug/lifeos > "$RUNNER_TEMP/lifeos-test.log" 2>&1 &
+                  pid=$!
+                  trap 'kill "$pid" 2>/dev/null || true' EXIT
+                  for i in $(seq 1 60); do
+                    if curl --silent --fail "$LIFEOS_TEST_URL/up" > /dev/null; then break; fi
+                    sleep 1
+                  done
+                  curl --silent --fail "$LIFEOS_TEST_URL/up" >/dev/null
+                  npm run test:integration
+                  npm install --no-save --package-lock=false playwright@1.57.0
+                  npx playwright install --with-deps chromium webkit
+                  node tests/frontend/browser.integration.mjs
+            - uses: actions/upload-artifact@v4
+              if: always()
+              with:
+                  name: lifeos-browser-screenshots
+                  path: qa-screenshots/
+                  if-no-files-found: ignore
+                  retention-days: 7
+    ios:
+        runs-on: macos-15
+        timeout-minutes: 20
+        steps:
+            - uses: actions/checkout@v7
+            - name: Generate iOS project
+              working-directory: ios
+              run: |
+                  xcodebuild -version
+                  brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+                  xcodegen generate
+            - name: Build and test SwiftUI on iPhone simulator
+              working-directory: ios
+              run: |
+                  sim="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; ds=[d for rt,items in json.load(sys.stdin)["devices"].items() if "iOS" in rt for d in items if d["isAvailable"] and d["name"].startswith("iPhone")]; ds.sort(key=lambda d: ("17 Pro" in d["name"], "16 Pro" in d["name"]), reverse=True); print(ds[0]["udid"])')"
+                  xcrun simctl boot "$sim" || true
+                  xcrun simctl bootstatus "$sim" -b
+                  xcodebuild -project LifeOSHealth.xcodeproj -scheme LifeOSHealth -configuration Debug -destination "platform=iOS Simulator,id=$sim" -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO test
+                  xcrun simctl status_bar "$sim" override --time "9:41" --batteryState charged --batteryLevel 100
+                  xcrun simctl install "$sim" DerivedData/Build/Products/Debug-iphonesimulator/LifeOSHealth.app
+                  xcrun simctl launch "$sim" com.example.lifeos.health
+                  sleep 3
+                  mkdir -p qa-screenshots
+                  xcrun simctl io "$sim" screenshot qa-screenshots/lifeos-health.png
+            - uses: actions/upload-artifact@v4
+              if: always()
+              with:
+                  name: lifeos-ios-screenshot
+                  path: ios/qa-screenshots/
+                  if-no-files-found: ignore
+                  retention-days: 7

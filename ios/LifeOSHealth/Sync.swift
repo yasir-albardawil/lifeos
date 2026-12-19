@@ -89,7 +89,7 @@ final class HealthSync: ObservableObject {
     private let store = HKHealthStore()
     private let session = URLSession(configuration: .ephemeral, delegate: NoRedirect(), delegateQueue: nil)
     private var observers: [HKObserverQuery] = []
-    private var running: Task<Void, Error>?
+    private var running: Task<Bool, Error>?
     private let types: [(String, HKSampleType)] = [
         ("workout", HKObjectType.workoutType()),
         ("weight", HKQuantityType(.bodyMass)),
@@ -106,7 +106,10 @@ final class HealthSync: ObservableObject {
         guard HKHealthStore.isHealthDataAvailable() else { status = "Health unavailable"; return }
         do {
             connected = try connection() != nil
-            if connected { observe() }
+            if connected {
+                status = "Connected. Sync to import records."
+                observe()
+            }
         } catch { status = "Secure storage unavailable" }
     }
 
@@ -170,21 +173,24 @@ final class HealthSync: ObservableObject {
         busy = true
         let task = Task {
             guard let config = try connection() else { throw SyncFailure.unavailable }
+            var complete = true
             for (kind, type) in types {
-                try await sync(kind: kind, type: type, config: config)
+                let finished = try await sync(kind: kind, type: type, config: config)
+                if !finished { complete = false }
             }
+            return complete
         }
         running = task
         defer { busy = false; running = nil }
         do {
-            try await task.value
-            status = "Sync completed. Only permitted records are available."
+            let complete = try await task.value
+            status = complete ? "Sync completed. Only permitted records are available." : "Sync incomplete. Retry when online and unlocked."
         } catch {
             status = "Sync incomplete. Retry when online and unlocked."
         }
     }
 
-    private func sync(kind: String, type: HKSampleType, config: Connection) async throws {
+    private func sync(kind: String, type: HKSampleType, config: Connection) async throws -> Bool {
         let key = "anchor." + kind
         var anchor: HKQueryAnchor?
         if let data = try Vault.read(key) {
@@ -211,9 +217,9 @@ final class HealthSync: ObservableObject {
             // Never advance the cursor before the server acknowledges the batch.
             try Vault.write(NSKeyedArchiver.archivedData(withRootObject: page.2, requiringSecureCoding: true), key: key)
             anchor = page.2
-            if page.0.isEmpty && page.1.isEmpty { return }
+            if page.0.isEmpty && page.1.isEmpty { return true }
         }
-        throw SyncFailure.unavailable
+        return false
     }
 
     private func convert(_ sample: HKSample, kind: String) -> Sample? {

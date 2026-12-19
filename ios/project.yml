@@ -9,13 +9,16 @@ targets:
   LifeOSHealth:
     type: application
     platform: iOS
-    sources: [LifeOSHealth]
+    sources:
+      - path: LifeOSHealth
+        excludes: [Info.plist, LifeOSHealth.entitlements]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.lifeos.health
         CODE_SIGN_ENTITLEMENTS: LifeOSHealth/LifeOSHealth.entitlements
         INFOPLIST_FILE: LifeOSHealth/Info.plist
         CODE_SIGN_STYLE: Automatic
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     dependencies:
       - sdk: HealthKit.framework
       - sdk: Security.framework

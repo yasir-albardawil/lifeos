@@ -93,3 +93,11 @@ References: [Laravel Rust installation](https://laravel.com/rust/docs/installati
 ## Apple Health integration
 
 See [Apple Health setup (English and Arabic)](ios/README.md) for the free XML import, the native SwiftUI companion, signing limitations, and the private HTTPS sync API. The Apple Health tab keeps manual records, native samples and XML imports separate to avoid double-counting. No health information is included in this repository.
+
+## Install the website on an iPhone (free)
+
+Use the private HTTPS address of your running LifeOS server (not the GitHub repository URL and not localhost on the iPhone). Open it in Safari, tap Share → Add to Home Screen, enable Open as Web App if offered, and tap Add. The branded web app opens in standalone mode. It requires a connection to your server and intentionally does not cache private health data offline. Safari cannot access native HealthKit; use the SwiftUI companion or XML import instead. See [iOS setup](ios/README.md) for signing and private HTTPS configuration.
+
+## Mobile quality checks
+
+The Mobile and browser QA workflow uses a disposable synthetic SQLite database to exercise the HTTP CRUD integration, Chromium desktop and WebKit iPhone-sized views (English and Arabic), Apple Health import and replay, and the SwiftUI simulator build/tests. Inspect Actions for screenshots and results. Real iPhone signing, permission grants and background HealthKit delivery still require physical-device testing.
