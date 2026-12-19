@@ -4,7 +4,7 @@ permissions:
     contents: read
 jobs:
     browser:
-        runs-on: ubuntu-latest
+        runs-on: ubuntu-24.04
         timeout-minutes: 20
         env:
             LIFEOS_TEST_URL: http://127.0.0.1:8000
