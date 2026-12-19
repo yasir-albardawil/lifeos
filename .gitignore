@@ -22,3 +22,8 @@ Thumbs.db
 /storage/app/*.sqlite*
 .env.*
 !.env.example
+/ios/*.xcodeproj/
+/ios/DerivedData/
+*.xcuserstate
+*.mobileprovision
+*.p12

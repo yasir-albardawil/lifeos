@@ -89,3 +89,7 @@ To test real CRUD operations, provision a **separate disposable** LifeOS instanc
 - Frameworks are pre-1.0; Cargo.lock and package-lock.json pin dependency resolution.
 
 References: [Laravel Rust installation](https://laravel.com/rust/docs/installation), [Halogen installation](https://halogenhq.dev/rust/docs/main/getting-started/installation).
+
+## Apple Health integration
+
+See [Apple Health setup (English and Arabic)](ios/README.md) for the free XML import, the native SwiftUI companion, signing limitations, and the private HTTPS sync API. The Apple Health tab keeps manual records, native samples and XML imports separate to avoid double-counting. No health information is included in this repository.

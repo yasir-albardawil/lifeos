@@ -8,9 +8,10 @@ import { RecordEditor, resourceTitle } from '../lifeos/RecordEditor';
 import type { Translate } from '../lifeos/RecordEditor';
 import { Brand, Card, Icon, input, primary, secondary } from '../lifeos/ui';
 import type { IconName } from '../lifeos/ui';
+import { Health } from '../lifeos/Health';
 import { useLocale } from '../lifeos/useLocale';
 
-type Tab = 'overview' | 'activities' | 'body-measurements' | 'goals' | 'insights';
+type Tab = 'overview' | 'activities' | 'body-measurements' | 'goals' | 'insights' | 'health';
 type Data = { activities: Activity[]; measurements: Measurement[]; goals: Goal[] };
 const empty: Data = { activities: [], measurements: [], goals: [] };
 const format = (n: number | null, digits = 1) =>
@@ -27,6 +28,7 @@ const nav: { tab: Tab; icon: IconName; ar: string; en: string }[] = [
     { tab: 'activities', icon: 'walk', ar: 'النشاط البدني', en: 'Activity log' },
     { tab: 'body-measurements', icon: 'weight', ar: 'قياسات الجسم', en: 'Body metrics' },
     { tab: 'goals', icon: 'goal', ar: 'الأهداف', en: 'Goals' },
+    { tab: 'health', icon: 'heart', ar: 'صحة Apple', en: 'Apple Health' },
     { tab: 'insights', icon: 'activity', ar: 'التحليلات', en: 'Insights' },
 ];
 function Language({ ar, toggle }: { ar: boolean; toggle: () => void }) {
@@ -803,7 +805,7 @@ export default function Welcome() {
                                 >
                                     <Icon name="refresh" className={'size-4 ' + (loading ? 'animate-spin' : '')} />
                                 </button>
-                                {tab !== 'overview' && tab !== 'insights' && (
+                                {tab !== 'overview' && tab !== 'insights' && tab !== 'health' && (
                                     <button className={primary} onClick={() => open(tab)}>
                                         <Icon name="plus" className="size-4" />
                                         {t('إضافة', 'Add')} {resourceTitle(tab, t)}
@@ -888,6 +890,7 @@ export default function Welcome() {
                                             />
                                         </div>
                                     )}
+                                    {tab === 'health' && <Health t={t} />}
                                     {tab === 'overview' && (
                                         <>
                                             <div className="grid gap-4 xl:grid-cols-[1fr_330px]">

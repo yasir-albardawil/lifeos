@@ -1,0 +1,17 @@
+"Apple Health" = "صحة Apple";
+"Private server" = "الخادم الخاص";
+"Sync token" = "رمز المزامنة";
+"Connect Apple Health" = "ربط صحة Apple";
+"Sync now" = "مزامنة الآن";
+"Disconnect" = "قطع الاتصال";
+"Not connected" = "غير متصل";
+"Health unavailable" = "خدمة الصحة غير متاحة";
+"Secure storage unavailable" = "التخزين الآمن غير متاح";
+"Connected. Sync to import records." = "تم الاتصال. ابدأ المزامنة لاستيراد السجلات";
+"Connection failed. Check HTTPS, token and Health permissions." = "تعذر الاتصال. تحقق من HTTPS والرمز وصلاحيات الصحة";
+"Disconnect failed. Revoke the server token." = "تعذر قطع الاتصال. ألغِ رمز الخادم";
+"Background delivery unavailable; use Sync now." = "المزامنة الخلفية غير متاحة؛ استخدم المزامنة الآن";
+"Sync completed. Only permitted records are available." = "اكتملت المزامنة. تظهر السجلات المصرح بها فقط";
+"Sync incomplete. Retry when online and unlocked." = "المزامنة غير مكتملة. أعد المحاولة عند الاتصال وفتح الجهاز";
+"Read-only access to workouts, weight and heart rate. Records go only to your LifeOS server." = "قراءة التمارين والوزن والنبض فقط. تُرسل السجلات إلى خادم LifeOS الخاص بك";
+"Disconnect stops uploads. Remove previously uploaded records in the web dashboard." = "قطع الاتصال يوقف الرفع. احذف السجلات السابقة من لوحة التحكم";
