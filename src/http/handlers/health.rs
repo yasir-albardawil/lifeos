@@ -59,9 +59,7 @@ fn uuid(id: &str) -> bool {
 }
 
 fn date(value: &str) -> bool {
-    value.len() == 20
-        && value.ends_with('Z')
-        && value.parse::<laravel::time::Timestamp>().is_ok()
+    value.len() == 20 && value.ends_with('Z') && value.parse::<laravel::time::Timestamp>().is_ok()
 }
 
 fn number(value: Option<f64>, min: f64, max: f64) -> bool {
@@ -79,9 +77,10 @@ fn valid(sample: &Sample) -> bool {
     match sample.kind.as_str() {
         "workout" => {
             sample.value.is_none()
-                && sample.activity.as_deref().is_some_and(|a| {
-                    matches!(a, "walk" | "run" | "cycle" | "other")
-                })
+                && sample
+                    .activity
+                    .as_deref()
+                    .is_some_and(|a| matches!(a, "walk" | "run" | "cycle" | "other"))
                 && sample.duration_s.is_some()
                 && number(sample.duration_s, 0.0, 604800.0)
                 && number(sample.distance_m, 0.0, 2_000_000.0)
@@ -103,9 +102,7 @@ fn valid(sample: &Sample) -> bool {
 
 fn token_matches(expected: Option<&str>, supplied: Option<&str>) -> bool {
     match (expected, supplied) {
-        (Some(a), Some(b)) if a.len() == 64 && b.len() == 64
-            && a.bytes().all(|x| x.is_ascii_hexdigit()) =>
-        {
+        (Some(a), Some(b)) if a.len() == 64 && b.len() == 64 && a.bytes().all(|x| x.is_ascii_hexdigit()) => {
             bool::from(a.as_bytes().ct_eq(b.as_bytes()))
         }
         _ => false,
@@ -132,10 +129,7 @@ pub async fn sync(request: Request) -> laravel::Result<Response> {
     save(user.id, "healthkit", batch).await
 }
 
-pub async fn import(
-    Authenticated(user): Authenticated<User>,
-    request: Request,
-) -> laravel::Result<Response> {
+pub async fn import(Authenticated(user): Authenticated<User>, request: Request) -> laravel::Result<Response> {
     if !is_owner(&user) {
         return Ok(response(403, json!({"message": "Forbidden"})));
     }
@@ -192,6 +186,7 @@ pub async fn destroy(Authenticated(user): Authenticated<User>) -> laravel::Resul
     }
     let user_id = user.id;
     db::query!("DELETE FROM health_samples WHERE user_id = {user_id}")
-        .delete().await?;
+        .delete()
+        .await?;
     Ok(response(200, json!({"deleted": true})))
 }

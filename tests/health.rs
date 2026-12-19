@@ -29,9 +29,17 @@ fn batch() -> serde_json::Value {
 #[laravel::test]
 async fn sync_requires_token_and_verified_owner(app: Application) -> laravel::Result<()> {
     app.post("/api/health/sync").json(batch()).await.assert_status(401);
-    app.post("/api/health/sync").token(TOKEN).json(batch()).await.assert_status(401);
+    app.post("/api/health/sync")
+        .token(TOKEN)
+        .json(batch())
+        .await
+        .assert_status(401);
     let _owner = owner().await?;
-    app.post("/api/health/sync").token("wrong").json(batch()).await.assert_status(401);
+    app.post("/api/health/sync")
+        .token("wrong")
+        .json(batch())
+        .await
+        .assert_status(401);
     app.get("/health/samples").await.assert_redirect();
     let other = User::factory().create().await?;
     app.get("/health/samples").acting_as(&other).await.assert_status(403);
@@ -42,16 +50,34 @@ async fn sync_requires_token_and_verified_owner(app: Application) -> laravel::Re
 async fn sync_is_idempotent_and_deletion_cannot_be_replayed(app: Application) -> laravel::Result<()> {
     let owner = owner().await?;
     for _ in 0..2 {
-        app.post("/api/health/sync").token(TOKEN).json(batch()).await.assert_ok();
+        app.post("/api/health/sync")
+            .token(TOKEN)
+            .json(batch())
+            .await
+            .assert_ok();
     }
     app.get("/health/samples").acting_as(&owner).await.assert_ok();
     let user_id = owner.id;
-    let count = laravel::db::query!("SELECT COUNT(*) AS count FROM health_samples WHERE user_id = {user_id} AND deleted = 0")
-        .select_as::<Count>().await?;
+    let count =
+        laravel::db::query!("SELECT COUNT(*) AS count FROM health_samples WHERE user_id = {user_id} AND deleted = 0")
+            .select_as::<Count>()
+            .await?;
     assert_eq!(count[0].count, 1);
-    app.post("/api/health/sync").token(TOKEN).json(json!({"samples": [], "deleted": [SAMPLE_ID]})).await.assert_ok();
-    app.post("/api/health/sync").token(TOKEN).json(batch()).await.assert_ok();
-    app.get("/health/samples").acting_as(&owner).await.assert_ok().assert_json(json!({"samples": []}));
+    app.post("/api/health/sync")
+        .token(TOKEN)
+        .json(json!({"samples": [], "deleted": [SAMPLE_ID]}))
+        .await
+        .assert_ok();
+    app.post("/api/health/sync")
+        .token(TOKEN)
+        .json(batch())
+        .await
+        .assert_ok();
+    app.get("/health/samples")
+        .acting_as(&owner)
+        .await
+        .assert_ok()
+        .assert_json(json!({"samples": []}));
     Ok(())
 }
 
@@ -65,15 +91,37 @@ async fn invalid_batch_is_rejected_and_export_is_separate(app: Application) -> l
     let owner = owner().await?;
     let mut invalid = batch();
     invalid["samples"][0]["distance_m"] = json!(-1);
-    app.post("/api/health/sync").token(TOKEN).json(invalid).await.assert_status(422);
-    app.get("/health/samples").acting_as(&owner).await.assert_ok().assert_json(json!({"samples": []}));
-    app.post("/health/import").acting_as(&owner).json(batch()).await.assert_ok();
-    app.post("/api/health/sync").token(TOKEN).json(batch()).await.assert_ok();
+    app.post("/api/health/sync")
+        .token(TOKEN)
+        .json(invalid)
+        .await
+        .assert_status(422);
+    app.get("/health/samples")
+        .acting_as(&owner)
+        .await
+        .assert_ok()
+        .assert_json(json!({"samples": []}));
+    app.post("/health/import")
+        .acting_as(&owner)
+        .json(batch())
+        .await
+        .assert_ok();
+    app.post("/api/health/sync")
+        .token(TOKEN)
+        .json(batch())
+        .await
+        .assert_ok();
     let user_id = owner.id;
-    let count = laravel::db::query!("SELECT COUNT(*) AS count FROM health_samples WHERE user_id = {user_id} AND deleted = 0")
-        .select_as::<Count>().await?;
+    let count =
+        laravel::db::query!("SELECT COUNT(*) AS count FROM health_samples WHERE user_id = {user_id} AND deleted = 0")
+            .select_as::<Count>()
+            .await?;
     assert_eq!(count[0].count, 2);
     app.delete("/health/samples").acting_as(&owner).await.assert_ok();
-    app.get("/health/samples").acting_as(&owner).await.assert_ok().assert_json(json!({"samples": []}));
+    app.get("/health/samples")
+        .acting_as(&owner)
+        .await
+        .assert_ok()
+        .assert_json(json!({"samples": []}));
     Ok(())
 }
