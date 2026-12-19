@@ -332,7 +332,7 @@ function WeightTrend({ measurements, ar, t }: { measurements: Measurement[]; ar:
 function GoalCard({ goal, minutes, t, onAdd }: { goal?: Goal; minutes: number; t: Translate; onAdd: () => void }) {
     const percentage = goal ? Math.min(100, (minutes / goal.target_minutes_per_week) * 100) : 0;
     return (
-        <section className="flex flex-col rounded-[24px] bg-[#1d3f2e] p-6 text-white shadow-lg shadow-[#203e29]/10">
+        <section className="flex min-w-0 flex-col rounded-[24px] bg-[#1d3f2e] p-6 text-white shadow-lg shadow-[#203e29]/10">
             <div className="flex items-center justify-between gap-3">
                 <h2 className="text-lg font-bold">{t('هدفك الأسبوعي', 'Your weekly goal')}</h2>
                 <span className="rounded-xl bg-white/10 p-2.5 text-[#d4f6a3]">
@@ -351,7 +351,7 @@ function GoalCard({ goal, minutes, t, onAdd }: { goal?: Goal; minutes: number; t
                         <p className="text-xs text-[#c1d6bd]">{t('من الهدف', 'of goal')}</p>
                     </div>
                 </div>
-                <p className="text-sm font-semibold text-[#e3f0dc]">
+                <p className="max-w-full break-words text-center text-sm font-semibold text-[#e3f0dc]">
                     {goal ? goal.name : t('لم تحدد هدفًا بعد', 'No active goal yet')}
                 </p>
             </div>
@@ -384,7 +384,7 @@ function Table({
     emptyState: boolean;
 }) {
     return (
-        <div className="overflow-x-auto">
+        <div className="w-full min-w-0 max-w-full overflow-x-auto">
             <table className="w-full min-w-[560px] text-start text-sm">
                 <thead className="bg-[#f5f7f2] text-xs font-semibold text-[#718076]">
                     <tr>
@@ -851,7 +851,7 @@ export default function Welcome() {
                             dataReady && (
                                 <>
                                     {(tab === 'overview' || tab === 'insights') && (
-                                        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
                                             <Metric
                                                 icon="clock"
                                                 label={t('وقت النشاط', 'Activity time')}
@@ -893,7 +893,7 @@ export default function Welcome() {
                                     {tab === 'health' && <Health t={t} />}
                                     {tab === 'overview' && (
                                         <>
-                                            <div className="grid gap-4 xl:grid-cols-[1fr_330px]">
+                                            <div className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1fr)_330px]">
                                                 <BarChart
                                                     dates={stats.dates}
                                                     values={stats.dailyMinutes}
@@ -909,7 +909,7 @@ export default function Welcome() {
                                                     onAdd={() => open('goals')}
                                                 />
                                             </div>
-                                            <div className="grid gap-4 xl:grid-cols-2">
+                                            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
                                                 <WeightTrend measurements={data.measurements} ar={ar} t={t} />
                                                 <Card className="flex flex-col gap-5">
                                                     <div>
@@ -1058,7 +1058,7 @@ export default function Welcome() {
                                     )}
                                     {tab === 'body-measurements' && (
                                         <>
-                                            <div className="grid gap-4 md:grid-cols-2">
+                                            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                                                 <Metric
                                                     label={t('آخر وزن', 'Latest weight')}
                                                     value={format(stats.latestWeight)}
@@ -1128,7 +1128,7 @@ export default function Welcome() {
                                         </>
                                     )}
                                     {tab === 'goals' && (
-                                        <div className="grid gap-4 xl:grid-cols-[330px_1fr]">
+                                        <div className="grid grid-cols-1 gap-4 xl:grid-cols-[330px_minmax(0,1fr)]">
                                             <GoalCard
                                                 goal={stats.target}
                                                 minutes={stats.weeklyMinutes}
@@ -1195,7 +1195,7 @@ export default function Welcome() {
                                     )}
                                     {tab === 'insights' && (
                                         <>
-                                            <div className="grid gap-4 xl:grid-cols-2">
+                                            <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
                                                 <BarChart
                                                     dates={stats.dates}
                                                     values={stats.dailyMinutes}

@@ -32,7 +32,14 @@ for (const [name, engine, options] of targets) {
                 viewport: document.documentElement.clientWidth,
                 content: document.documentElement.scrollWidth,
             }));
-            assert.ok(dimensions.content <= dimensions.viewport + 1, label + ': horizontal overflow ' + JSON.stringify(dimensions));
+            if (dimensions.content > dimensions.viewport + 1) {
+                await screenshot('overflow-' + label.replace(/[^a-z0-9]/gi, '-'));
+                const offenders = await page.evaluate(() => Array.from(document.querySelectorAll('body *')).filter(el => {
+                    const r = el.getBoundingClientRect();
+                    return r.width > document.documentElement.clientWidth + 1 && getComputedStyle(el).overflowX === 'visible';
+                }).slice(0, 12).map(el => [el.tagName, String(el.className).slice(0, 160), Math.round(el.getBoundingClientRect().width)]));
+                assert.fail(label + ': horizontal overflow ' + JSON.stringify({ ...dimensions, offenders }));
+            }
         };
         const go = async (label, ar = false) => {
             if (name === 'iphone') await button(ar ? 'فتح القائمة' : 'Open menu').click();
@@ -76,6 +83,8 @@ for (const [name, engine, options] of targets) {
         await dialog.getByRole('button', { name: 'Save', exact: true }).click();
         await dialog.waitFor({ state: 'hidden' });
         await page.getByText('Synthetic QA goal', { exact: true }).first().waitFor();
+        await layout('goals populated');
+        await screenshot('goals');
         await go('Insights');
         await screenshot('insights');
         await go('Overview');

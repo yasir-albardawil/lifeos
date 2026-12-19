@@ -78,7 +78,7 @@ export function Card({ children, className = '' }: { children: ReactNode; classN
     return (
         <section
             className={
-                'rounded-[24px] border border-[#e5e9e1] bg-white p-5 shadow-[0_4px_18px_rgba(23,47,32,.025)] sm:p-6 ' +
+                'min-w-0 rounded-[24px] border border-[#e5e9e1] bg-white p-5 shadow-[0_4px_18px_rgba(23,47,32,.025)] sm:p-6 ' +
                 className
             }
         >
