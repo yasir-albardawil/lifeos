@@ -79,8 +79,8 @@ function Login({
                 <Brand />
                 <Language ar={ar} toggle={toggle} />
             </header>
-            <div className="mx-auto grid max-w-[1280px] items-stretch gap-6 px-6 pb-10 lg:grid-cols-[1.15fr_1fr]">
-                <section className="relative flex min-h-[380px] flex-col justify-between overflow-hidden rounded-[32px] bg-[#1b3b2c] p-8 text-white md:p-12 lg:min-h-[650px]">
+            <div className="mx-auto grid max-w-[1280px] grid-cols-1 items-stretch gap-6 px-6 pb-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+                <section className="relative hidden min-h-[650px] flex-col justify-between overflow-hidden rounded-[32px] bg-[#1b3b2c] p-8 text-white md:p-12 lg:flex">
                     <div className="pointer-events-none absolute -end-36 -top-28 size-[520px] rounded-full border-[72px] border-[#c9ed91]/10"></div>
                     <div className="pointer-events-none absolute -bottom-44 -start-40 size-[520px] rounded-full border-[100px] border-[#bbeb81]/10"></div>
                     <div className="relative flex size-16 items-center justify-center rounded-[22px] bg-[#d7f99c] text-[#1e3d2b]">
@@ -514,7 +514,7 @@ export default function Welcome() {
     const [data, setData] = useState<Data>(empty);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
-    const [notice, setNotice] = useState('');
+    const [notice, setNotice] = useState<'' | 'saved' | 'deleted'>('');
     const [tab, setTab] = useState<Tab>('overview');
     const [period, setPeriod] = useState(7);
     const [filter, setFilter] = useState('all');
@@ -602,7 +602,7 @@ export default function Welcome() {
     };
     const done = () => {
         setEditor(null);
-        setNotice(t('تم الحفظ بنجاح', 'Saved successfully'));
+        setNotice('saved');
         void refresh();
     };
     async function remove() {
@@ -611,7 +611,7 @@ export default function Welcome() {
         try {
             await panel.remove(removing.resource, removing.id);
             setRemoving(null);
-            setNotice(t('تم الحذف', 'Record deleted'));
+            setNotice('deleted');
             setPage(1);
             await refresh();
         } catch (e) {
@@ -831,7 +831,7 @@ export default function Welcome() {
                             >
                                 <span className="flex items-center gap-2">
                                     <Icon name="check" className="size-4" />
-                                    {notice}
+                                    {notice === 'saved' ? t('تم الحفظ بنجاح', 'Saved successfully') : t('تم الحذف', 'Record deleted')}
                                 </span>
                                 <button
                                     onClick={() => setNotice('')}
@@ -1030,7 +1030,7 @@ export default function Welcome() {
                                                 onEdit={(id) => open('activities', id)}
                                                 onDelete={(id) => setRemoving({ resource: 'activities', id })}
                                             />
-                                            <div className="mt-5 flex items-center justify-between gap-3 text-sm text-[#718076]">
+                                            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 text-sm text-[#718076]">
                                                 <span>
                                                     {filtered.length} {t('سجل', 'records')}
                                                 </span>

@@ -103,7 +103,7 @@ export function Health({ t }: { t: Translate }) {
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState(false);
     const [ready, setReady] = useState(false);
-    const [message, setMessage] = useState('');
+    const [imported, setImported] = useState(false);
     async function load() {
         setBusy(true);
         setError(false);
@@ -115,7 +115,7 @@ export function Health({ t }: { t: Translate }) {
     }
     useEffect(() => { void load(); }, []);
     async function upload(file: File) {
-        setBusy(true); setError(false); setMessage('');
+        setBusy(true); setError(false); setImported(false);
         try {
             const samples = await parseExport(file);
             if (!samples.length) throw new Error('No supported records');
@@ -123,14 +123,14 @@ export function Health({ t }: { t: Translate }) {
             for (let i = 0; i < samples.length; i += 200)
                 await request('/health/import', 'POST', { samples: samples.slice(i, i + 200), deleted: [] });
             setSource('export');
-            setMessage(t('تم الاستيراد', 'Import completed'));
+            setImported(true);
             await load();
         } catch { setError(true); }
         finally { setBusy(false); }
     }
     async function purge() {
         if (!window.confirm(t('أوقف المزامنة وألغِ الرمز أولاً. حذف كل السجلات المستوردة من LifeOS؟', 'Disconnect and revoke the token first. Delete all imported records from LifeOS?'))) return;
-        setBusy(true); setError(false);
+        setBusy(true); setError(false); setImported(false);
         try { await request('/health/samples', 'DELETE'); await load(); }
         catch { setError(true); }
         finally { setBusy(false); }
@@ -164,7 +164,7 @@ export function Health({ t }: { t: Translate }) {
                 <p className="mt-3 text-xs text-[#718076]">{t('البيانات المستوردة منفصلة عن سجلاتك اليدوية لتجنب احتساب النشاط مرتين؛ يقرأ التطبيق آخر 100 سجل لكل نوع ومصدر', 'Imported data stays separate from manual logs to avoid double counting. The view shows up to 100 recent records per type and source.')}</p>
                 {busy && <p role="status" className="mt-3 text-sm">{t('جارٍ العمل…', 'Working…')}</p>}
                 {error && <p role="alert" className="mt-3 text-sm text-red-700">{t('تعذر إكمال العملية. تحقق من الجلسة والملف؛ يمكنك إعادة المحاولة دون تكرار السجلات', 'Unable to complete the request. Check your session and file; retries do not duplicate identical records.')}</p>}
-                {message && <p role="status" className="mt-3 text-sm">{message}</p>}
+                {imported && <p role="status" className="mt-3 text-sm">{t('تم الاستيراد', 'Import completed')}</p>}
             </Card>
             <Card>
                 <div className="flex flex-wrap gap-2">
@@ -176,7 +176,7 @@ export function Health({ t }: { t: Translate }) {
                 <div className="mt-4 divide-y divide-[#edf0ea]">
                     {ready && samples.length === 0 && <p className="py-10 text-center text-sm text-[#718076]">{t('لا توجد سجلات مستوردة لهذا النوع', 'No imported records of this type')}</p>}
                     {samples.map((sample) => (
-                        <div key={sample.sample_id} className="flex items-center justify-between gap-3 py-4 text-sm">
+                        <div key={sample.sample_id} className="flex flex-wrap items-center justify-between gap-3 py-4 text-sm">
                             <span className="text-[#718076]">{new Date(sample.started_at).toLocaleString()}</span>
                             <span className="font-semibold" dir="ltr">{kind === 'workout'
                                 ? [({ walk: t('مشي', 'Walk'), run: t('جري', 'Run'), cycle: t('دراجة', 'Cycle'), other: t('أخرى', 'Other') })[sample.activity || 'other'], sample.duration_s == null ? null : (sample.duration_s / 60).toFixed(1) + ' min', sample.distance_m == null ? null : (sample.distance_m / 1000).toFixed(2) + ' km', sample.avg_bpm == null ? null : Math.round(sample.avg_bpm) + ' bpm'].filter(Boolean).join(' · ')

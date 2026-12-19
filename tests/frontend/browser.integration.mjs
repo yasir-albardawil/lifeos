@@ -54,6 +54,10 @@ for (const [name, engine, options] of targets) {
         await button('Switch to English').click();
         await page.getByRole('heading', { name: 'Welcome back' }).waitFor();
         await layout('English login');
+        if (name === 'iphone') {
+            const bounds = await page.getByRole('heading', { name: 'Welcome back' }).boundingBox();
+            assert.ok(bounds.y + bounds.height < 874, 'Mobile login should be visible without scrolling');
+        }
         await screenshot('login');
         await page.getByLabel('Email', { exact: true }).fill(email);
         await page.getByLabel('Password', { exact: true }).fill(password);
@@ -112,6 +116,7 @@ for (const [name, engine, options] of targets) {
         await page.getByRole('heading', { name: 'صحة Apple', exact: true }).waitFor();
         assert.equal(await page.locator('html').getAttribute('dir'), 'rtl');
         await layout('Arabic health');
+        assert.equal(await page.getByText('Saved successfully', { exact: true }).count(), 0, 'Notice must follow selected language');
         await screenshot('health-ar');
         await go('نظرة عامة', true);
         await screenshot('overview-ar');
