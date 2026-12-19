@@ -1,0 +1,82 @@
+# LifeOS
+
+A private personal fitness tracker built on Laravel for Rust 0.4, Halogen 0.4.1 (React renderer), Inertia, TypeScript and SQLite. No Herd or ServBay required.
+
+## Features
+
+- Owner-only access, using the Laravel/Halogen session authentication and policy stack.
+- Log and edit walking, running and cycling sessions with date, distance in meters, duration in seconds, optional calories and heart-rate readings, perceived effort and notes.
+- Track weight and optional waist measurements.
+- Define flexible weekly activity-minute goals. If several goals are active, the latest one drives the dashboard.
+- Last-seven-day activity, distance over the last 30 days, weighted walking pace and speed, latest weight, and goal progress.
+- Distance, pace and weight charts. No medical score or predicted health outcomes.
+- Responsive Halogen panel and bilingual React landing screen.
+
+This is a single-owner local-first application. There is no public account registration or multi-tenant sharing. Records are intentionally not seeded with personal information.
+
+## Installation on Intel macOS
+
+Requirements: Intel-compatible macOS, Apple command-line tools, Rust 1.99+ (stable), Node 24 LTS, npm and Git. The following commands use native Intel-compatible tooling; an Intel Mac itself was not used to test them.
+
+Install command-line tools if missing:
+
+```sh
+xcode-select --install
+```
+
+Install Rust from rustup if needed and the official Laravel CLI:
+
+```sh
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+source "$HOME/.cargo/env"
+rustup update stable
+curl -fsSL https://laravel.com/install.sh | sh
+export PATH="$HOME/.laravel/bin:$HOME/.cargo/bin:$PATH"
+rustc --version
+laravel --version
+node --version
+```
+
+If you already have an older Herd or Composer installer, the new Laravel CLI must appear first in PATH. Download Node LTS for macOS x64 from https://nodejs.org/ if needed.
+
+From the project directory:
+
+```sh
+npm ci
+laravel key:generate
+```
+
+Edit the generated `.env` file. Set `LIFEOS_OWNER_EMAIL` to your own email address. Keep the generated APP_KEY private. SQLite is preconfigured with `DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc`.
+
+```sh
+laravel migrate
+laravel make:halogen-user --name "Owner" --email YOUR_EMAIL --verified
+laravel dev
+```
+
+Enter a strong password when prompted. Open http://127.0.0.1:8000/admin and sign in. The owner's verified email must match the configured value. No database server is required.
+
+For an existing installation, do not regenerate APP_KEY or overwrite .env. Run migrations after updating.
+
+## Development
+
+```sh
+cargo fmt --check
+cargo check --locked
+cargo test --locked
+npm run types:check
+npm run build
+```
+
+`laravel dev` runs the backend, queue worker and frontend tooling with automatic rebuilding. The initial compilation can take several minutes, especially on older Intel hardware.
+
+## Privacy and backups
+
+- Never commit `.env`, credentials, SQLite files or live fitness records.
+- Health information is stored in a local SQLite file, not encrypted at rest by the application. Use macOS FileVault and secure your account.
+- Stop the application before copying the database for backup; also preserve the encryption key securely, separately from the repository.
+- Keep local-only use until TLS, secure cookies, verified ownership, backups and a full security review are in place. Do not expose the development server publicly.
+- The charts are descriptive, not diagnostic; missing readings stay unknown.
+- Frameworks are pre-1.0; Cargo.lock and package-lock.json pin dependency resolution.
+
+References: [Laravel Rust installation](https://laravel.com/rust/docs/installation), [Halogen installation](https://halogenhq.dev/rust/docs/main/getting-started/installation).
