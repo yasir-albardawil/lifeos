@@ -1,6 +1,6 @@
 # LifeOS
 
-A private personal fitness tracker built on Laravel for Rust 0.4, Halogen 0.4.1 (React renderer), Inertia, TypeScript and SQLite. No Herd or ServBay required.
+An owner-only personal fitness tracker built on Laravel for Rust 0.4, Halogen 0.4.1 (React renderer), Inertia, React TypeScript, Tailwind CSS 4 and SQLite. No Herd or ServBay required.
 
 ## Features
 
@@ -10,7 +10,9 @@ A private personal fitness tracker built on Laravel for Rust 0.4, Halogen 0.4.1 
 - Define flexible weekly activity-minute goals. If several goals are active, the latest one drives the dashboard.
 - Last-seven-day activity, distance over the last 30 days, weighted walking pace and speed, latest weight, and goal progress.
 - Distance, pace and weight charts. No medical score or predicted health outcomes.
-- Responsive Halogen panel and bilingual React landing screen.
+- Responsive, bilingual (Arabic RTL and English) Tailwind workspace with custom login, overview, activity log, body metrics, goals and insights.
+- Add, edit, and delete records through the existing Halogen resource actions, with convenient kilometers and minutes inputs.
+- Filter activities, switch 7/30-day summaries, and export a JSON summary of displayed records. The original Halogen panel remains available for administration.
 
 This is a single-owner local-first application. There is no public account registration or multi-tenant sharing. Records are intentionally not seeded with personal information.
 
@@ -54,7 +56,7 @@ laravel make:halogen-user --name "Owner" --email YOUR_EMAIL --verified
 laravel dev
 ```
 
-Enter a strong password when prompted. Open http://127.0.0.1:8000/admin and sign in. The owner's verified email must match the configured value. No database server is required.
+Enter a strong password when prompted. Open http://127.0.0.1:8000 and sign in to the Tailwind workspace. The original Halogen management panel is at http://127.0.0.1:8000/admin. The owner's verified email must match the configured value. No database server is required.
 
 For an existing installation, do not regenerate APP_KEY or overwrite .env. Run migrations after updating.
 
@@ -65,10 +67,17 @@ cargo fmt --check
 cargo check --locked
 cargo test --locked
 npm run types:check
+npm run test:frontend
 npm run build
 ```
 
 `laravel dev` runs the backend, queue worker and frontend tooling with automatic rebuilding. The initial compilation can take several minutes, especially on older Intel hardware.
+
+## Frontend architecture
+
+The workspace uses the existing session-protected Halogen Inertia resource endpoints, with CSRF and version negotiation centralized in `resources/js/lifeos/panel.ts`. No database or authentication duplication is needed. The workspace loads record pages in memory, not persistent browser storage. Updating Halogen requires rerunning the frontend integration test because the adapter is tied to the tested 0.4.1 page contract.
+
+To test real CRUD operations, provision a **separate disposable** LifeOS instance with an empty database and test owner, then set `LIFEOS_TEST_URL`, `LIFEOS_TEST_EMAIL`, and `LIFEOS_TEST_PASSWORD` in the terminal and run `npm run test:integration`. Never target your actual fitness database. The test includes authentication, validation, create/update/delete and logout for the three resource types.
 
 ## Privacy and backups
 

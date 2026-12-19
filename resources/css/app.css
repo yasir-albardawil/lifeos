@@ -12,3 +12,21 @@
         'Segoe UI Symbol', 'Noto Color Emoji';
     --font-serif: 'Instrument Serif', ui-serif, Georgia, serif;
 }
+
+@layer base {
+    body {
+        background: #f3f5ef;
+    }
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+    button:focus-visible,
+    a:focus-visible {
+        outline: 2px solid #557a4d;
+        outline-offset: 3px;
+    }
+    ::selection {
+        background: #d8efa9;
+        color: #20372a;
+    }
+}
