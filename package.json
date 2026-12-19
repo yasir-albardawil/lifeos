@@ -12,7 +12,7 @@
         "types:check": "tsc --noEmit",
         "check": "vp check",
         "check:fix": "vp check --fix",
-        "test:frontend": "node --test tests/frontend/metrics.test.mjs",
+        "test:frontend": "node --test tests/frontend/*.test.mjs",
         "test:integration": "node tests/frontend/panel.integration.mjs"
     },
     "dependencies": {

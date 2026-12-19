@@ -8,6 +8,7 @@ import { RecordEditor, resourceTitle } from '../lifeos/RecordEditor';
 import type { Translate } from '../lifeos/RecordEditor';
 import { Brand, Card, Icon, input, primary, secondary } from '../lifeos/ui';
 import type { IconName } from '../lifeos/ui';
+import { useLocale } from '../lifeos/useLocale';
 
 type Tab = 'overview' | 'activities' | 'body-measurements' | 'goals' | 'insights';
 type Data = { activities: Activity[]; measurements: Measurement[]; goals: Goal[] };
@@ -30,8 +31,14 @@ const nav: { tab: Tab; icon: IconName; ar: string; en: string }[] = [
 ];
 function Language({ ar, toggle }: { ar: boolean; toggle: () => void }) {
     return (
-        <button onClick={toggle} className={secondary}>
-            {ar ? 'EN' : 'العربية'}
+        <button
+            type="button"
+            onClick={toggle}
+            className={secondary}
+            lang={ar ? 'en' : 'ar'}
+            aria-label={ar ? 'Switch to English' : 'التبديل إلى العربية'}
+        >
+            {ar ? 'English' : 'العربية'}
         </button>
     );
 }
@@ -496,7 +503,7 @@ function download(data: Data) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export default function Welcome() {
-    const [locale, setLocale] = useState<'ar' | 'en'>('ar');
+    const { locale, toggle } = useLocale();
     const ar = locale === 'ar';
     const t: Translate = (a, b) => (ar ? a : b);
     const [owner, setOwner] = useState<Owner | null>(null);
@@ -517,7 +524,6 @@ export default function Welcome() {
     const [deleting, setDeleting] = useState(false);
     const [dataReady, setDataReady] = useState(false);
     const requestGeneration = useRef(0);
-    const toggle = () => setLocale((l) => (l === 'ar' ? 'en' : 'ar'));
     const expire = useCallback(() => {
         requestGeneration.current += 1;
         setLoading(false);
@@ -624,7 +630,7 @@ export default function Welcome() {
     }
     if (checking)
         return (
-            <main className="grid min-h-screen place-items-center bg-[#f4f6ef] text-[#274d37]">
+            <main dir={ar ? 'rtl' : 'ltr'} className="grid min-h-screen place-items-center bg-[#f4f6ef] text-[#274d37]">
                 <div className="flex flex-col items-center gap-6">
                     <Brand />
                     <p role="status" className="animate-pulse text-sm">

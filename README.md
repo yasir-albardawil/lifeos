@@ -12,7 +12,7 @@ An owner-only personal fitness tracker built on Laravel for Rust 0.4, Halogen 0.
 - Distance, pace and weight charts. No medical score or predicted health outcomes.
 - Responsive, bilingual (Arabic RTL and English) Tailwind workspace with custom login, overview, activity log, body metrics, goals and insights.
 - Add, edit, and delete records through the existing Halogen resource actions, with convenient kilometers and minutes inputs.
-- Filter activities, switch 7/30-day summaries, and export a JSON summary of displayed records. The original Halogen panel remains available for administration.
+- Filter activities, switch 7/30-day summaries, and export a JSON summary of displayed records. The original Halogen panel remains available for administration. The language button switches the custom workspace between English (LTR) and Arabic (RTL) and remembers the choice in the current browser; only the language preference is stored locally.
 
 This is a single-owner local-first application. There is no public account registration or multi-tenant sharing. Records are intentionally not seeded with personal information.
 
