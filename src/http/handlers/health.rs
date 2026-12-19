@@ -7,7 +7,7 @@ use subtle::ConstantTimeEq;
 use crate::config::lifeos::LifeOs;
 use crate::models::{User, is_owner};
 
-#[derive(Deserialize, Serialize)]
+#[derive(Deserialize, Serialize, laravel::validation::Validate)]
 #[serde(deny_unknown_fields)]
 struct Sample {
     sample_id: String,
@@ -22,7 +22,7 @@ struct Sample {
     avg_bpm: Option<f64>,
 }
 
-#[derive(Deserialize)]
+#[derive(Deserialize, laravel::validation::Validate)]
 #[serde(deny_unknown_fields)]
 struct Batch {
     samples: Vec<Sample>,
