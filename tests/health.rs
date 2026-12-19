@@ -40,7 +40,7 @@ async fn sync_requires_token_and_verified_owner(app: Application) -> laravel::Re
         .json(batch())
         .await
         .assert_status(401);
-    app.get("/health/samples").await.assert_redirect();
+    app.get("/health/samples").await.assert_status(401);
     let other = User::factory().create().await?;
     app.get("/health/samples").acting_as(&other).await.assert_status(403);
     Ok(())
