@@ -37,6 +37,6 @@ struct GoalScreen: View {
     private func save() {
         guard let value = parseNumber(minutes), let km = parseNumber(distance) else { error = true; return }
         do { try store.setTargets(Targets(weeklyMinutes: value, weeklyKM: km)); saved = true }
-        catch { error = true; saved = false }
+        catch { self.error = true; saved = false }
     }
 }

@@ -36,7 +36,7 @@ final class LifeOSUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Your fitness"].waitForExistence(timeout: 10))
         capture(app, "dashboard")
         app.tabBars.buttons["Settings"].tap()
-        XCTAssertTrue(app.buttons["languagePicker"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.descendants(matching: .any).matching(identifier: "languagePicker").firstMatch.waitForExistence(timeout: 10))
         capture(app, "settings")
     }
     @MainActor

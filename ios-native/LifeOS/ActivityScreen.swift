@@ -15,7 +15,10 @@ struct WorkoutRow: View {
             VStack(alignment: .trailing, spacing: 4) {
                 Text(formatted(item.km, digits: 2) + " km").font(.subheadline.bold())
                 Text(formatted(item.minutes) + " min").font(.caption).foregroundStyle(.secondary)
+                if let pace = item.pace { Text(Metrics.paceLabel(pace) + " min/km").font(.caption2).foregroundStyle(.secondary) }
+                if let speed = item.speed { Text(formatted(speed) + " km/h").font(.caption2).foregroundStyle(.secondary) }
                 if let bpm = item.bpm { Text(formatted(bpm, digits: 0) + " bpm").font(.caption2).foregroundStyle(.secondary) }
+                if let calories = item.calories { Text(formatted(calories, digits: 0) + " kcal").font(.caption2).foregroundStyle(.secondary) }
             }.monospacedDigit()
         }.padding(.vertical, 5).accessibilityElement(children: .combine)
     }
