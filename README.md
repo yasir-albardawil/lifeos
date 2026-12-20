@@ -1,5 +1,7 @@
 # LifeOS
 
+**Standalone native iPhone app (no server or subscription):** [LifeOS for iOS — build and install](ios-native/README.md). The original web and sync projects remain below.
+
 An owner-only personal fitness tracker built on Laravel for Rust 0.4, Halogen 0.4.1 (React renderer), Inertia, React TypeScript, Tailwind CSS 4 and SQLite. No Herd or ServBay required.
 
 ## Features

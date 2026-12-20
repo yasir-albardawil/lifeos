@@ -1,0 +1,8 @@
+LifeOS.xcodeproj/
+DerivedData/
+*.xcresult
+*.ipa
+*.xcarchive
+qa-screenshots/
+
+OfflineDerivedData/

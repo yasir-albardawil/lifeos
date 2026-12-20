@@ -1,0 +1,50 @@
+name: LifeOS native iOS
+on:
+  push:
+    paths: ['ios-native/**', '.github/workflows/native-ios.yml']
+  pull_request:
+    paths: ['ios-native/**', '.github/workflows/native-ios.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: macos-15
+    timeout-minutes: 24
+    defaults:
+      run:
+        working-directory: ios-native
+    steps:
+      - uses: actions/checkout@v7
+      - name: Generate project
+        run: |
+          xcodebuild -version
+          brew list xcodegen >/dev/null 2>&1 || brew install xcodegen
+          xcodegen generate
+      - name: Compile HealthKit and offline schemes
+        timeout-minutes: 7
+        run: |
+          xcodebuild -project LifeOS.xcodeproj -scheme LifeOS -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO build
+          xcodebuild -project LifeOS.xcodeproj -scheme LifeOSOffline -configuration Debug -destination 'generic/platform=iOS Simulator' -derivedDataPath OfflineDerivedData CODE_SIGNING_ALLOWED=NO build
+      - name: Run native unit and UI tests
+        timeout-minutes: 14
+        run: |
+          sim="$(xcrun simctl list devices available -j | python3 -c 'import json,sys; ds=[d for rt,items in json.load(sys.stdin)["devices"].items() if "iOS" in rt for d in items if d["isAvailable"] and d["name"].startswith("iPhone")]; ds.sort(key=lambda d: ("17 Pro" in d["name"], "16 Pro" in d["name"]), reverse=True); print(ds[0]["udid"])')"
+          xcrun simctl boot "$sim" || true
+          xcrun simctl bootstatus "$sim" -b
+          xcrun simctl status_bar "$sim" override --time "9:41" --batteryState charged --batteryLevel 100
+          xcodebuild -project LifeOS.xcodeproj -scheme LifeOS -configuration Debug -destination "platform=iOS Simulator,id=$sim" -derivedDataPath DerivedData -resultBundlePath TestResults.xcresult -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test
+      - name: Collect actual simulator captures
+        if: always()
+        run: |
+          mkdir -p qa-screenshots
+          if test -d TestResults.xcresult; then
+            xcrun xcresulttool export attachments --path TestResults.xcresult --output-path qa-screenshots || true
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: lifeos-native-simulator
+          path: ios-native/qa-screenshots/
+          if-no-files-found: ignore
+          retention-days: 7
