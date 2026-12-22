@@ -64,7 +64,7 @@ jobs:
                   npm install --no-save --package-lock=false playwright@1.57.0
                   npx playwright install --with-deps chromium webkit
                   node tests/frontend/browser.integration.mjs
-            - uses: actions/upload-artifact@v4
+            - uses: actions/upload-artifact@v7
               if: always()
               with:
                   name: lifeos-browser-screenshots
@@ -101,7 +101,7 @@ jobs:
                   sleep 3
                   mkdir -p qa-screenshots
                   xcrun simctl io "$sim" screenshot qa-screenshots/lifeos-health.png
-            - uses: actions/upload-artifact@v4
+            - uses: actions/upload-artifact@v7
               if: always()
               with:
                   name: lifeos-ios-screenshot
